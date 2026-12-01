@@ -17,6 +17,8 @@ Build in vertical slices. Each slice must include API validation, authorization,
 
 ## 2. Implementation tickets
 
+GitHub tracking issues: [KOS-01 #2](https://github.com/krk-90/KITCHEN-OS/issues/2), [KOS-02 #3](https://github.com/krk-90/KITCHEN-OS/issues/3), [KOS-03 #4](https://github.com/krk-90/KITCHEN-OS/issues/4), [KOS-04 #5](https://github.com/krk-90/KITCHEN-OS/issues/5), [KOS-05 #6](https://github.com/krk-90/KITCHEN-OS/issues/6), [KOS-06 #7](https://github.com/krk-90/KITCHEN-OS/issues/7), [KOS-07 #8](https://github.com/krk-90/KITCHEN-OS/issues/8), [KOS-08 #9](https://github.com/krk-90/KITCHEN-OS/issues/9), [KOS-09 #10](https://github.com/krk-90/KITCHEN-OS/issues/10), [KOS-10 #11](https://github.com/krk-90/KITCHEN-OS/issues/11), [KOS-11 #12](https://github.com/krk-90/KITCHEN-OS/issues/12), [KOS-12 #13](https://github.com/krk-90/KITCHEN-OS/issues/13).
+
 ### KOS-01 — Resolve architecture and authentication decisions
 **Priority:** P0 | **Depends on:** none
 - Resolve README Node.js/TypeScript versus architecture FastAPI/Python mismatch.
