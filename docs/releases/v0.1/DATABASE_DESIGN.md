@@ -194,6 +194,7 @@ The threshold unit must be dimensionally compatible with the ingredient's invent
 - notes TEXT NULL
 - created_by UUID NOT NULL REFERENCES auth.users(id)
 - created_at, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+- UNIQUE (id, household_id) — required for household-consistent composite foreign keys from movements
 - CHECK (num_nonnulls(ingredient_id, product_id) = 1)
 - CHECK ((expiry_status = 'known' AND expiry_date IS NOT NULL) OR (expiry_status <> 'known' AND expiry_date IS NULL))
 - FOREIGN KEY (storage_location_id, household_id) REFERENCES storage_locations(id, household_id)
