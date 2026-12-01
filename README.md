@@ -1,189 +1,158 @@
 # KitchenOS
 
-**A Complete Household Kitchen Management Platform**
+**A household kitchen and grocery management platform for web and mobile.**
 
-KitchenOS is a household kitchen management application designed to simplify how people manage food inventory, plan meals, organize grocery shopping, and track household food spending.
+KitchenOS helps households manage the complete food lifecycle: maintain a reliable pantry, plan meals, understand ingredient availability, prepare shopping lists, record purchases, track food spending, and reduce avoidable food waste.
 
-It connects everyday kitchen activities into one system — from adding groceries and tracking expiry dates to planning meals, calculating missing ingredients, and updating inventory after purchases and consumption.
+The product is built around a practical question:
 
-The goal is simple: **help households understand what they have, what they need, and what they should use before it goes to waste.**
+> What do we have, what can we cook, what do we need to buy, and what should we use next?
+
+KitchenOS connects those answers instead of treating inventory, recipes, meal planning, shopping, and budgets as separate tools.
 
 ---
 
-## The Problem
+## Product goals
 
-Managing a household kitchen often involves disconnected activities:
+- Keep an accurate, understandable view of household food inventory.
+- Make meal planning aware of ingredients already on hand.
+- Turn meal plans and low-stock needs into useful grocery lists.
+- Record purchases and reflect them in inventory without double-counting.
+- Track food prices and household spending over time.
+- Help households use food before it expires.
+- Support multiple people sharing one household kitchen.
 
-- People forget what ingredients they already have.
-- Food expires because inventory is not tracked.
-- Grocery purchases are duplicated.
-- Meal planning becomes difficult when ingredient availability is unknown.
-- Shopping lists are maintained manually.
-- Household grocery spending is difficult to monitor.
+See [the product catalogue](docs/catalog.md) for the functional scope and [the architecture](docs/ARCHITECTURE.md) for the system design.
 
-KitchenOS aims to bring these workflows together through a shared household management system.
+## Core capabilities
 
-## Core Features
-
-### 📦 Inventory Management
-- Maintain a structured household ingredient inventory.
-- Track quantities, units, storage locations, and expiry dates.
-- Support separate stock batches with individual expiry dates.
-- Record ingredient consumption and stock adjustments.
-- View expiring and expired ingredients.
-
-### 🍳 Meal Planning
-- Browse and manage recipes.
-- Plan meals using a calendar.
-- Adjust recipe quantities based on servings.
-- Compare recipe requirements against available inventory.
-- Identify missing ingredients before cooking.
-
-### 🛒 Grocery Management
-- Create and manage shopping lists.
-- Generate missing grocery items from planned meals.
-- Aggregate ingredient requirements.
-- Track purchased quantities.
-- Update household inventory after purchase confirmation.
-
-### 💰 Budget Management
-- Set household grocery budgets.
-- Record grocery purchases and prices.
-- Monitor spending over time.
-- Review purchase history and spending summaries.
-
-### 🏠 Household Collaboration
-- Create and manage households.
-- Invite multiple household members.
-- Share inventory, meal plans, and shopping lists.
-- Apply household-level access control.
-
-## How It Works
-
-```text
-       Household
-           |
-           v
-    Kitchen Inventory
-           |
-           v
-      Meal Planning
-           |
-           v
-   Ingredient Calculation
-           |
-           v
-     Grocery List
-           |
-           v
-    Purchase Confirmation
-           |
-           v
-    Inventory Update
-           |
-           +------> Consumption Tracking
-                         |
-                         v
-                  Updated Inventory
-```
-
-KitchenOS is designed around a closed-loop inventory system. Purchases increase stock, consumption decreases stock, and meal planning uses current inventory to calculate what is missing.
-
-## Product Principles
-
-- **Inventory-first:** The inventory is the foundation of the application.
-- **Data consistency:** Stock quantities and purchase records must remain reliable.
-- **Deterministic business logic:** Calculations such as stock availability, unit conversion, and grocery requirements are handled by application logic.
-- **Household isolation:** Each household's data is protected through explicit authorization.
-- **AI as an enhancement:** Future AI features should reduce user effort without becoming the source of truth.
-
-## Technology Stack
-
-The planned architecture uses:
-
-| Layer | Technology |
+| Area | What it does |
 |---|---|
-| Web | Next.js / React |
-| Mobile | React Native / Expo |
-| Backend | Node.js / TypeScript |
-| API | REST |
-| Database | PostgreSQL |
-| Authentication | Supabase Auth |
-| Storage | Supabase Storage |
-| Validation | Zod |
-| Testing | Vitest |
-| Deployment | Docker |
+| Households and members | Create a household, invite members, and control access by role |
+| Ingredient catalogue | Maintain canonical ingredients, categories, units, aliases, and metadata |
+| Pantry and inventory | Track stock by location and batch, including quantity, expiry, and adjustments |
+| Recipes | Store recipes, serving sizes, ingredients, instructions, and substitutions |
+| Meal planning | Plan meals and compare recipe requirements with available stock |
+| Grocery lists | Combine manual needs, low-stock items, and meal-plan requirements |
+| Purchases | Record purchased items, prices, quantities, and receipts; reconcile stock |
+| Price tracking | Maintain price observations and support automated or manual price updates |
+| Budget and analytics | Track spending, budgets, purchase history, and waste indicators |
+| Notifications | Surface expiry, low-stock, shopping, and household updates |
 
-*The stack represents the planned architecture; individual technologies will be updated as implementation progresses.*
-
-## Architecture
-
-KitchenOS follows a modular monolith architecture.
+## The central workflow
 
 ```text
-Clients
-├── Web Application
-└── Mobile Application
-        |
-        v
-    Backend API
-        |
-        ├── Authentication
-        ├── Household Management
-        ├── Inventory Module
-        ├── Recipe Module
-        ├── Meal Planning Module
-        ├── Grocery Module
-        └── Purchase & Budget Module
-                |
-                v
-            PostgreSQL
+Household setup
+      |
+      v
+Ingredient catalogue -----> Recipes
+      |                        |
+      v                        v
+Pantry / inventory <---- Meal planning
+      |                        |
+      +------> Availability <--+
+                    |
+                    v
+              Grocery list
+                    |
+                    v
+             Purchase record
+                    |
+                    v
+          Inventory reconciliation
+                    |
+                    v
+       Consumption / waste tracking
 ```
 
-Each domain module owns its business rules and operations while sharing a common database and authorization layer.
+Inventory is the operational source of truth for what a household has. Purchases add stock, consumption removes stock, and corrections are recorded as traceable inventory movements. Meal planning reads inventory availability; it does not silently mutate stock.
 
-## Development Roadmap
+## Product principles
 
-- [ ] Household creation and membership
-- [ ] Ingredient catalogue
-- [ ] Inventory CRUD operations
-- [ ] Batch-level stock and expiry tracking
-- [ ] Consumption and inventory transaction history
-- [ ] Recipe catalogue and ingredient requirements
-- [ ] Meal planning calendar
-- [ ] Ingredient availability calculations
-- [ ] Grocery list management
-- [ ] Automatic grocery list generation
-- [ ] Purchase confirmation and inventory updates
-- [ ] Budget and spending analytics
-- [ ] Mobile and web applications
-- [ ] Household notifications
+1. **Inventory-first:** stock is represented explicitly and is the basis for availability calculations.
+2. **Household-scoped:** every household-owned record has a clear ownership boundary.
+3. **Traceable changes:** purchases, consumption, waste, and corrections create auditable movements.
+4. **Deterministic core:** quantities, unit conversions, recipe scaling, availability, and totals are calculated by validated application logic.
+5. **No silent reconciliation:** purchase confirmation and consumption are explicit operations with clear outcomes.
+6. **Automation with provenance:** imported ingredient and price data records its source, observation time, and confidence/status; users can review or correct it.
+7. **AI is optional assistance:** AI may suggest or extract information, but validated application workflows remain authoritative.
+8. **Modular before distributed:** begin with a modular monolith; split services only when scale or team boundaries justify the operational cost.
 
-## Future Enhancements
+## Architecture at a glance
 
-Once the core product is reliable, KitchenOS can introduce:
+KitchenOS is designed as a **modular monolith** with web and mobile clients, a shared application/API layer, and Supabase-managed PostgreSQL, Auth, and Storage.
 
-- Receipt scanning and grocery extraction.
-- Natural-language inventory updates.
-- Recipe recommendations based on available ingredients.
-- Ingredient substitutions.
-- Expiry-aware meal recommendations.
-- Conversational kitchen assistance.
+- **Clients:** web application and mobile application.
+- **Application:** domain modules for households, catalogue, inventory, recipes, planning, groceries, purchases, pricing, budgets, and notifications.
+- **Data:** PostgreSQL with normalized relational tables, constraints, indexes, and household-aware Row Level Security (RLS).
+- **Identity:** Supabase Auth; application authorization and database RLS enforce household membership and roles.
+- **Background work:** scheduled or queued jobs for price refreshes, reminders, and other retryable integrations.
+- **External data:** provider adapters and user-entered observations; no single external provider is assumed to be universally available.
 
-These features will operate through controlled application workflows and validated business operations.
+The initial implementation direction is documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Technology choices are planned architecture, not a claim that every component is already implemented.
 
-## Project Status
+## Planned technology direction
 
-**Status:** Product design and architecture phase.
+| Concern | Direction |
+|---|---|
+| Web | Next.js / React / TypeScript |
+| Mobile | React Native / Expo / TypeScript |
+| Backend/API | TypeScript application layer with REST endpoints |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Authorization | PostgreSQL Row Level Security plus application policy checks |
+| File storage | Supabase Storage |
+| Validation | Zod at API boundaries |
+| Testing | Vitest, integration tests, and end-to-end tests |
+| Delivery | Docker where appropriate, CI/CD, separate staging and production environments |
+| Observability | Structured logs, health checks, error reporting, and operational alerts |
 
-KitchenOS is being developed with a focus on practical household workflows, reliable data management, and production-oriented software engineering.
+The stack may be refined during implementation. Decisions should be recorded before introducing additional infrastructure or dependencies.
+
+## Documentation
+
+- [Product catalogue](docs/catalog.md) — modules, requirements, workflows, rules, and acceptance criteria.
+- [System architecture](docs/ARCHITECTURE.md) — components, domain boundaries, data model direction, security, integrations, and deployment.
+
+## Delivery roadmap
+
+### Foundation
+- [ ] Confirm product requirements and domain terminology.
+- [ ] Finalize normalized database schema and migration strategy.
+- [ ] Configure Supabase project, environments, Auth, and RLS.
+- [ ] Establish API conventions, validation, error handling, and test setup.
+- [ ] Set up CI, structured logging, health checks, and backups.
+
+### Core household workflows
+- [ ] Household creation, invitations, membership, and roles.
+- [ ] Ingredient catalogue, units, categories, and aliases.
+- [ ] Pantry locations and batch-level inventory.
+- [ ] Inventory movements, consumption, waste, and adjustments.
+- [ ] Recipe catalogue and recipe ingredient requirements.
+- [ ] Meal planning and deterministic ingredient availability.
+- [ ] Grocery lists and purchase reconciliation.
+
+### Financial and automation workflows
+- [ ] Purchase history, item prices, and budget tracking.
+- [ ] Manual price updates and provider-backed price observations.
+- [ ] Ingredient catalogue update/import workflow with review and provenance.
+- [ ] Expiry and low-stock notifications.
+- [ ] Spending and waste analytics.
+
+### Product expansion
+- [ ] Complete responsive web experience.
+- [ ] Mobile application and notification support.
+- [ ] Receipt capture and assisted extraction.
+- [ ] Optional AI-assisted recipe discovery and kitchen queries.
+
+## Development status
+
+**Current stage:** product definition and architecture. Features in the roadmap are planned until implemented, tested, and documented as available.
 
 ## Contributing
 
-Contributions, suggestions, and feedback are welcome.
-
-The project will prioritize improvements to inventory accuracy, business logic, usability, and household workflows.
+Contributions are welcome. Please keep changes aligned with the product catalogue and architecture, preserve household data isolation, add tests for business rules, and document schema changes through migrations.
 
 ## License
 
-License to be determined.
+Licensed under the [Apache License 2.0](LICENSE).
