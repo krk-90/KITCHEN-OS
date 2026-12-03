@@ -149,6 +149,17 @@ The stack may be refined during implementation. Decisions should be recorded bef
 
 **Current stage:** product definition and architecture. Features in the roadmap are planned until implemented, tested, and documented as available.
 
+## Run the API locally
+
+Install the Python dependencies and start the API from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m app.main
+```
+
+The API listens on `http://127.0.0.1:8000`; interactive endpoint documentation is at `/docs`. Authentication routes are under `/api/v1/auth`.
+
 ## Contributing
 
 Contributions are welcome. Please keep changes aligned with the product catalogue and architecture, preserve household data isolation, add tests for business rules, and document schema changes through migrations.
