@@ -97,13 +97,13 @@ The initial implementation direction is documented in [docs/ARCHITECTURE.md](doc
 |---|---|
 | Web | Next.js / React / TypeScript |
 | Mobile | React Native / Expo / TypeScript |
-| Backend/API | TypeScript application layer with REST endpoints |
+| Backend/API | Python, FastAPI and Pydantic |
 | Database | Supabase PostgreSQL |
 | Authentication | Supabase Auth |
 | Authorization | PostgreSQL Row Level Security plus application policy checks |
 | File storage | Supabase Storage |
-| Validation | Zod at API boundaries |
-| Testing | Vitest, integration tests, and end-to-end tests |
+| Validation | Pydantic at API boundaries |
+| Testing | pytest, PostgreSQL integration tests, and end-to-end tests |
 | Delivery | Docker where appropriate, CI/CD, separate staging and production environments |
 | Observability | Structured logs, health checks, error reporting, and operational alerts |
 
@@ -113,6 +113,12 @@ The stack may be refined during implementation. Decisions should be recorded bef
 
 - [Product catalogue](docs/catalog.md) — modules, requirements, workflows, rules, and acceptance criteria.
 - [System architecture](docs/ARCHITECTURE.md) — components, domain boundaries, data model direction, security, integrations, and deployment.
+- [API reference](docs/API.md) — v0.1 routes and request conventions.
+- [Database design](docs/DATABASE.md) — schema, invariants, RLS and migration workflow.
+- [Security](docs/SECURITY.md) — trust boundaries and required controls.
+- [Testing](docs/TESTING.md) — test strategy and release gates.
+- [Deployment](docs/DEPLOYMENT.md) — environment and release workflow.
+- [v0.1 implementation status](docs/releases/v0.1/IMPLEMENTATION_STATUS.md) — implemented versus unverified work.
 
 ## Delivery roadmap
 
@@ -147,14 +153,14 @@ The stack may be refined during implementation. Decisions should be recorded bef
 
 ## Development status
 
-**Current stage:** product definition and architecture. Features in the roadmap are planned until implemented, tested, and documented as available.
+**Current stage:** v0.1 backend foundation in progress on `feat/database-foundation`. The branch contains a schema review snapshot, FastAPI route implementations, endpoint tests and supporting documentation. The schema snapshot and seed have passed the PostgreSQL 17 CI smoke suite (including household, RLS, inventory idempotency, expiry and low-stock checks). The schema has not yet been applied to the connected Supabase project. See [v0.1 implementation status](docs/releases/v0.1/IMPLEMENTATION_STATUS.md).
 
 ## Run the API locally
 
 Install the Python dependencies and start the API from the repository root:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m app.main
 ```
 
