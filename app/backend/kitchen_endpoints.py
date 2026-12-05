@@ -170,12 +170,14 @@ def _rest(
         if response.status_code in (401, 403) or code == "42501":
             raise HTTPException(status_code=403, detail="Household access denied.")
         if code == "23505":
-            raise HTTPException(status_code=409, detail=message)
-        if code in ("23514", "23503", "22023"):
+            raise HTTPException(status_code=409, detail="A record with these details already exists.")
+        if code in ("23514", "22023"):
             raise HTTPException(status_code=422, detail=message)
+        if code == "23503":
+            raise HTTPException(status_code=422, detail="The requested resource reference is invalid.")
         if code == "P0002" or response.status_code == 404:
             raise HTTPException(status_code=404, detail="Resource not found.")
-        raise HTTPException(status_code=502, detail=message)
+        raise HTTPException(status_code=502, detail="Database request failed.")
     if response.status_code == 204 or not response.content:
         return None
     return response.json()
@@ -259,17 +261,17 @@ def update_household(
 @router.get("/households/{household_id}/locations")
 def list_locations(
     household_id: UUID,
+    include_archived: bool = False,
     context: RequestContext = Depends(get_request_context),
 ) -> list[dict[str, Any]]:
-    return _rest(
-        context,
-        "storage_locations",
-        params={
-            "select": "id,name,location_type,sort_order,archived_at,created_at",
-            "household_id": f"eq.{household_id}",
-            "order": "sort_order.asc,name.asc",
-        },
-    )
+    params = {
+        "select": "id,name,location_type,sort_order,archived_at,created_at",
+        "household_id": f"eq.{household_id}",
+        "order": "sort_order.asc,name.asc",
+    }
+    if not include_archived:
+        params["archived_at"] = "is.null"
+    return _rest(context, "storage_locations", params=params)
 
 
 @router.post("/households/{household_id}/locations", status_code=201)
