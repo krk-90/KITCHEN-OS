@@ -159,7 +159,7 @@ v0.1 is releasable only when:
 
 ## 11. Decisions to resolve before implementation
 
-- Reconcile the backend runtime mismatch: README currently says Node.js/TypeScript while docs/ARCHITECTURE.md proposes Python/FastAPI. This PRD does not silently choose between them.
+- **Resolved by ADR-006:** use Python + FastAPI + Pydantic for the v0.1 backend because the repository already contains the working authentication API and tests. Web/mobile clients remain planned TypeScript applications.
 - Confirm Supabase Auth email-verification policy for initial registration.
 - Confirm the barcode lookup provider's current API terms, fields, rate limits and attribution requirements.
 - Confirm the initial ingredient seed dataset and its license.
